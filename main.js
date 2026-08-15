@@ -1,11 +1,27 @@
 // Define main function (script entry)
 
 function main(config, profileName) {
+
+    const groups = config["proxy-groups"] || [];
+
+    for (const group of groups) {
+        // 只处理自动选择类型
+        if (
+        group.type === "url-test" ||
+        group.type === "fallback" ||
+        group.type === "load-balance"
+        ) {
+            // 测速间隔，单位秒
+            group.interval = 60;
+        }
+    }
+
+
     // 1. 获取所有节点名称
     const allProxies = config.proxies.map(p => p.name);
     
     // 2. 筛选节点 (请根据你的实际命名习惯修改下面的关键字)
-    const keywords = ['新加坡'];
+    const keywords = ['新加坡', '日本', '美国', '英国'];
     const smartProxies = config.proxies
         .filter(p => keywords.some(kw => p.name.includes(kw)))
         .map(p => p.name);
@@ -22,7 +38,7 @@ function main(config, profileName) {
             //type: "select", // 手动选择节点
             type: "url-test", // 自动选择所有节点中延迟最低的 
             url: "https://www.google.com/generate_204",
-            interval: 300,
+            interval: 60,
 
             proxies: smartProxies
         }
@@ -36,9 +52,8 @@ function main(config, profileName) {
         "DOMAIN-KEYWORD,openai,SmartGuy",
         "DOMAIN-KEYWORD,chatgpt,SmartGuy",
         "DOMAIN-KEYWORD,gemini,SmartGuy",
-        "DOMAIN-KEYWORD,anthropic.com,SmartGuy",
+        "DOMAIN-KEYWORD,anthropic,SmartGuy",
         "DOMAIN-KEYWORD,claude,SmartGuy",
-        
     ];
     
     // 将新规则插入到原有规则的最前面
@@ -46,4 +61,3 @@ function main(config, profileName) {
 
     return config;
 }
-
